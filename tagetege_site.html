@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Tagetege — Engineering that ships.</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --w:#ffffff;--off:#f5f4f1;--ink:#111110;--ink2:#444440;--ink3:#888884;
+  --green:#1fa35e;--green-light:#e6f7ee;--line:rgba(17,17,16,.1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--w);color:var(--ink);font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.logo-svg{height:26px;width:auto;display:block}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-size:.875rem;font-weight:500;color:var(--ink2);text-decoration:none;letter-spacing:-.01em;transition:color .15s}
+.nav-links a:hover{color:var(--ink)}
+.nav-btn{background:var(--ink);color:var(--w);padding:10px 22px;border-radius:100px;font-size:.875rem;font-weight:600;text-decoration:none;letter-spacing:-.01em;transition:background .2s,transform .15s}
+.nav-btn:hover{background:#1a1a18;transform:translateY(-1px)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 48px 80px;overflow:hidden;background:var(--w)}
+.hero-canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;width:100%}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:40px;opacity:0;animation:fadeUp .7s .1s ease both}
+.hero-tag-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:breathe 2.5s infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(31,163,94,.4)}50%{box-shadow:0 0 0 6px rgba(31,163,94,0)}}
+.hero-headline{font-size:clamp(4.5rem,10vw,9.5rem);font-weight:900;line-height:.92;letter-spacing:-.05em;transition:transform .08s ease-out;will-change:transform}
+.hl-line{display:block;overflow:hidden;opacity:0;transform:translateY(110%);padding-bottom:.15em;margin-bottom:-.15em}
+.hl-line:nth-child(1){animation:slideUp .8s .25s cubic-bezier(.22,1,.36,1) both}
+.hl-line:nth-child(2){animation:slideUp .8s .38s cubic-bezier(.22,1,.36,1) both}
+.hl-line:nth-child(3){animation:slideUp .8s .51s cubic-bezier(.22,1,.36,1) both}
+.accent{color:var(--green)}
+@keyframes slideUp{to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:48px;flex-wrap:wrap;margin-top:56px;padding-top:48px;border-top:1px solid var(--line);opacity:0;animation:fadeUp .8s .75s ease both}
+.hero-sub{font-size:1.05rem;font-weight:400;color:var(--ink2);line-height:1.75;max-width:440px}
+.hero-actions{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.btn-big{background:var(--ink);color:var(--w);padding:14px 28px;border-radius:100px;font-size:.95rem;font-weight:700;text-decoration:none;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:10px;transition:background .2s,transform .15s;position:relative;overflow:hidden}
+.btn-big::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:translateX(-100%);transition:transform .5s}
+.btn-big:hover{background:#1a1a18;transform:translateY(-2px)}
+.btn-big:hover::after{transform:translateX(100%)}
+.btn-outline{background:transparent;color:var(--ink);padding:14px 28px;border-radius:100px;border:1.5px solid rgba(17,17,16,.15);font-size:.95rem;font-weight:600;text-decoration:none;letter-spacing:-.01em;transition:border-color .2s}
+.btn-outline:hover{border-color:var(--ink)}
+
+/* MARQUEE */
+.marquee-wrap{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--off);padding:16px 0;overflow:hidden}
+.marquee-track{display:flex;animation:marquee 32s linear infinite;width:max-content}
+.marquee-track:hover{animation-play-state:paused}
+.marquee-item{font-family:'DM Mono',monospace;font-size:.73rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:0 40px;white-space:nowrap;display:flex;align-items:center;gap:40px}
+.marquee-item::after{content:'·';color:var(--green)}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.section{padding:112px 48px;border-bottom:1px solid var(--line)}
+.section-inner{max-width:1200px;margin:0 auto}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:64px;gap:48px}
+.sh-left{flex:1}
+.eyebrow{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--green);letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:16px}
+.section-h2{font-size:clamp(2.8rem,5vw,5rem);font-weight:900;letter-spacing:-.045em;line-height:.95}
+.sh-right{max-width:360px;font-size:.95rem;color:var(--ink2);line-height:1.75;flex-shrink:0}
+
+/* SERVICES */
+.service-row{display:grid;grid-template-columns:64px 1fr 1fr auto;align-items:start;padding:40px 0;border-bottom:1px solid var(--line);cursor:default;position:relative}
+.service-row::before{content:'';position:absolute;left:-48px;right:-48px;top:0;bottom:0;background:var(--off);opacity:0;transition:opacity .2s;z-index:0}
+.service-row:hover::before{opacity:1}
+.service-row:first-child{border-top:1px solid var(--line)}
+.service-row > *{position:relative;z-index:1}
+.sr-num{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--ink3);letter-spacing:.05em;padding-top:5px}
+.sr-title{font-size:1.55rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;padding-right:48px;transition:color .2s}
+.sr-desc{font-size:.9rem;color:var(--ink2);line-height:1.75;max-width:400px;padding-right:48px}
+.sr-tags{display:flex;flex-direction:column;gap:4px;align-items:flex-end;min-width:160px;padding-top:4px}
+.sr-tag{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.04em;color:var(--ink3);transition:color .2s}
+.service-row:hover .sr-title{color:var(--green)}
+.service-row:hover .sr-tag{color:var(--ink2)}
+
+/* STACK */
+#stack{background:var(--off)}
+.stack-ai{background:var(--green-light);border:1px solid rgba(31,163,94,.18);border-radius:12px;padding:48px 56px;margin-bottom:1px;display:grid;grid-template-columns:260px 1fr auto;gap:48px;align-items:start;transition:background .2s}
+.stack-ai:hover{background:#d5f5e8}
+.sc-tier{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);display:block}
+.ai-title{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-top:12px}
+.ai-body{font-size:.875rem;color:var(--ink2);line-height:1.7;max-width:520px}
+.ai-pills{display:flex;flex-wrap:wrap;gap:6px;align-self:start;max-width:240px;justify-content:flex-end}
+.ai-pill{font-family:'DM Mono',monospace;font-size:.65rem;border:1px solid rgba(31,163,94,.25);border-radius:4px;padding:3px 9px;color:#166b42;background:rgba(255,255,255,.6)}
+.stack-table{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--w);margin-top:16px}
+.str{display:grid;grid-template-columns:180px 1fr 1fr;align-items:start;padding:36px 40px;border-bottom:1px solid var(--line);transition:background .2s;cursor:default;position:relative}
+.str:last-child{border-bottom:none}
+.str::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);transform:scaleY(0);transform-origin:top;transition:transform .25s ease}
+.str:hover{background:var(--off)}
+.str:hover::after{transform:scaleY(1)}
+.str:hover .str-tier{color:var(--green)}
+.str:hover .str-pill{border-color:rgba(31,163,94,.3);color:var(--ink2)}
+.str-tier{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding-top:3px}
+.str-title{font-size:1.05rem;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.str-body{font-size:.85rem;color:var(--ink2);line-height:1.65}
+.str-pills{display:flex;flex-wrap:wrap;gap:6px;align-self:start;justify-content:flex-end}
+.str-pill{font-family:'DM Mono',monospace;font-size:.65rem;border:1px solid var(--line);border-radius:4px;padding:3px 9px;color:var(--ink3);background:var(--off);transition:border-color .2s,color .2s}
+
+/* PROCESS */
+.process-cols{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pc{padding:44px 36px;border-right:1px solid var(--line);position:relative;transition:background .2s}
+.pc:last-child{border-right:none}
+.pc:hover{background:var(--off)}
+.pc-num{font-size:4rem;font-weight:900;letter-spacing:-.05em;line-height:1;color:rgba(17,17,16,.07);display:block;margin-bottom:24px;transition:color .25s}
+.pc:hover .pc-num{color:var(--green)}
+.pc-title{font-size:1.05rem;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+.pc-desc{font-size:.85rem;color:var(--ink2);line-height:1.7}
+
+/* CLIENT */
+#reference{background:var(--off)}
+.ref-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--w)}
+.ref-top{display:grid;grid-template-columns:1fr 1fr}
+.ref-left{padding:56px;border-right:1px solid var(--line)}
+.ref-tag{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);display:block;margin-bottom:16px}
+.ref-company{font-size:3rem;font-weight:900;letter-spacing:-.04em;line-height:.95;margin-bottom:20px}
+.ref-desc{font-size:.92rem;color:var(--ink2);line-height:1.75}
+.ref-right{padding:56px}
+.ref-qmark{font-size:4rem;font-weight:900;color:var(--green);opacity:.25;line-height:.8;display:block;margin-bottom:20px}
+.ref-quote{font-size:1.3rem;font-weight:700;line-height:1.55;letter-spacing:-.025em;margin-bottom:32px}
+.ref-author{display:flex;align-items:center;gap:14px}
+.ref-av{width:42px;height:42px;border-radius:50%;background:var(--green-light);border:1px solid rgba(31,163,94,.2);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:.72rem;font-weight:500;color:var(--green);flex-shrink:0}
+.ref-name{font-weight:700;font-size:.9rem;margin-bottom:2px}
+.ref-role{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--ink3)}
+
+/* CONTACT */
+#contact{background:var(--w)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:start}
+.cg-left{padding-right:64px;border-right:1px solid var(--line)}
+.contact-h2{font-size:clamp(3.5rem,7vw,6rem);font-weight:900;letter-spacing:-.05em;line-height:.92;margin-bottom:28px}
+.contact-sub{font-size:1rem;color:var(--ink2);line-height:1.75;max-width:380px;margin-bottom:48px}
+.contact-rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);text-decoration:none;background:var(--w);transition:background .15s}
+.cr:last-child{border-bottom:none}
+.cr:hover{background:var(--off)}
+.cr-type{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.cr-val{font-size:.92rem;font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.cr-arrow{color:var(--ink3);font-size:1.1rem;transition:transform .2s,color .2s;flex-shrink:0}
+.cr:hover .cr-arrow{transform:translate(3px,-3px);color:var(--ink)}
+.cg-right{padding-left:64px;display:flex;flex-direction:column;justify-content:flex-start}
+.contact-big-text{font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;letter-spacing:-.04em;line-height:1.1;color:var(--ink);margin-bottom:24px}
+.contact-big-text .g{color:var(--green)}
+.contact-tagline{font-size:.95rem;color:var(--ink2);line-height:1.75;margin-bottom:40px}
+.cta-link{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--w);padding:16px 32px;border-radius:100px;font-size:1rem;font-weight:700;text-decoration:none;letter-spacing:-.01em;transition:background .2s,transform .15s;align-self:flex-start;position:relative;overflow:hidden}
+.cta-link::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:translateX(-100%);transition:transform .5s}
+.cta-link:hover{background:#1a1a18;transform:translateY(-2px)}
+.cta-link:hover::after{transform:translateX(100%)}
+
+/* FOOTER */
+footer{position:relative;overflow:hidden;background:var(--w);border-top:1px solid var(--line);padding:80px 48px 48px}
+footer::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 100%,rgba(31,163,94,.04) 0%,transparent 70%);pointer-events:none}
+.ft-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.ft-top{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:0;padding-bottom:64px;margin-bottom:48px;border-bottom:1px solid var(--line)}
+.ft-brand-sub{font-size:.875rem;color:var(--ink3);line-height:1.7;margin-top:18px;max-width:240px}
+.ft-col h5{font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:18px}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:11px}
+.ft-col a{font-size:.875rem;color:var(--ink2);text-decoration:none;letter-spacing:-.01em;transition:color .15s}
+.ft-col a:hover{color:var(--green)}
+.ft-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:'DM Mono',monospace;font-size:.68rem;color:var(--ink3);letter-spacing:.04em}
+
+/* REVEAL */
+.up{opacity:0;transform:translateY(28px);transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+.up.show{opacity:1;transform:none}
+.up.d1{transition-delay:.08s}.up.d2{transition-delay:.16s}.up.d3{transition-delay:.24s}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  nav{padding:0 20px}.nav-links{display:none}
+  .hero{padding:100px 20px 60px}
+  .hero-headline{font-size:clamp(3.2rem,13vw,6rem)}
+  .section{padding:72px 20px}
+  .service-row{grid-template-columns:1fr;padding:28px 0;gap:12px}
+  .service-row::before{left:-20px;right:-20px}
+  .sr-num{display:none}.sr-tags{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .stack-ai{grid-template-columns:1fr;gap:24px;padding:32px 28px}
+  .ai-pills{justify-content:flex-start;max-width:100%}
+  .str{grid-template-columns:1fr;gap:12px;padding:28px 24px}
+  .str-pills{justify-content:flex-start}
+  .process-cols{grid-template-columns:1fr 1fr}
+  .pc:nth-child(2){border-right:none}.pc:nth-child(n+3){border-top:1px solid var(--line)}
+  .ref-top{grid-template-columns:1fr}
+  .ref-left{border-right:none;border-bottom:1px solid var(--line)}
+  .ref-left,.ref-right{padding:36px 24px}
+  .contact-grid{grid-template-columns:1fr}
+  .cg-left{padding-right:0;border-right:none;border-bottom:1px solid var(--line);padding-bottom:48px}
+  .cg-right{padding-left:0;padding-top:48px}
+  .section-header{flex-direction:column;gap:20px}.sh-right{max-width:100%}
+  .hero-bottom{flex-direction:column;align-items:flex-start;gap:24px}
+  .ft-top{grid-template-columns:1fr 1fr;gap:40px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" style="display:block">
+    <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400">
+      <g><path d="M23.19,332.79v40.17h237.78c-3.6-8.11-5.39-16.91-5.26-25.79v-14.38H23.18Z" fill="#1fa35e"/><path d="M447.34,332.79v14.38c.14,8.88-1.65,17.68-5.26,25.79h415.1c-3.61-8.11-5.4-16.91-5.26-25.79v-14.38h-404.58Z" fill="#1fa35e"/><path d="M1043.56,332.79v14.38c.14,8.88-1.66,17.68-5.26,25.79h138.52v-40.17h-133.26Z" fill="#1fa35e"/></g>
+      <g fill="#111110"><path d="M392.54,372.96h-82.03c-18.18,0-26.63-8.46-26.63-25.79v-33.4h45.66v24.93h42.71v-43.12h-48.63c-27.06,0-43.13-16.49-43.13-41.86v-127.69c0-24.1,14.39-38.48,38.05-38.48,5.95.14,11.89.71,17.76,1.69l35.94,6.76v-7.61h46.93v258.76c0,17.33-8.46,25.79-26.64,25.79M372.25,129.42l-19.87-2.11c-3.23-.35-6.48-.5-9.72-.43-7.34-1.07-14.15,4.01-15.22,11.35-.19,1.28-.19,2.59,0,3.87v99.78c0,10.57,4.65,15.64,15.64,15.64h29.17v-128.11Z"/><path d="M146.35,88.41h81.62c18.18,0,26.64,8.45,26.64,25.79v156.86c0,17.33-8.46,25.79-26.64,25.79h-81.62c-17.76,0-26.64-8.46-26.64-25.79v-71.5c0-12.36,10.02-22.38,22.38-22.38h67.26v-54.11h-44.4v34.66h-45.24v-43.55c0-17.34,8.88-25.79,26.64-25.79M164.95,262.19h44.4v-54.11h-44.4v54.11Z"/><path d="M553.96,296.86h-81.6c-18.18,0-26.64-8.46-26.64-25.79V114.21c0-17.33,8.46-25.79,26.64-25.79h81.6c17.76,0,26.64,8.46,26.64,25.79v71.49c0,12.36-10.02,22.38-22.38,22.38h-67.26v54.12h44.4v-34.67h45.23v43.55c0,17.34-8.88,25.79-26.64,25.79M535.33,123.09h-44.4v54.11h44.4v-54.11Z"/><path d="M70.12,128.58v128.11h31.7v40.17h-52.43c-17.76,0-26.21-8.46-26.21-25.79v-142.49h46.94Z"/><path d="M70.12,31.76v56.66h31.7v40.17h-52.43c-17.76,0-26.21-8.45-26.21-25.79V31.76h46.94Z"/><path d="M988.75,372.96h-82.03c-18.18,0-26.64-8.46-26.64-25.79v-33.4h45.67v24.93h42.71v-43.12h-48.62c-27.06,0-43.12-16.49-43.12-41.86v-127.69c0-24.1,14.37-38.48,38.05-38.48,5.95.14,11.88.71,17.75,1.69l35.94,6.76v-7.61h46.93v258.76c0,17.33-8.46,25.79-26.63,25.79M968.45,129.42l-19.87-2.11c-3.23-.35-6.48-.5-9.72-.43-7.34-1.07-14.15,4.01-15.22,11.35-.19,1.28-.19,2.59,0,3.87v99.78c0,10.57,4.65,15.64,15.64,15.64h29.17v-128.11Z"/><path d="M823.95,296.86h-81.6c-18.18,0-26.64-8.46-26.64-25.79V114.21c0-17.33,8.46-25.79,26.64-25.79h81.6c17.76,0,26.64,8.46,26.64,25.79v71.49c0,12.36-10.02,22.38-22.38,22.38h-67.26v54.12h44.4v-34.67h45.24v43.55c0,17.34-8.88,25.79-26.64,25.79M805.34,123.09h-44.4v54.11h44.4v-54.11Z"/><path d="M1150.15,296.86h-81.57c-18.18,0-26.64-8.46-26.64-25.79V114.21c0-17.33,8.46-25.79,26.64-25.79h81.57c17.76,0,26.64,8.46,26.64,25.79v71.49c0,12.36-10.02,22.38-22.38,22.38h-67.24v54.12h44.4v-34.67h45.24v43.55c0,17.34-8.88,25.79-26.64,25.79M1131.56,123.09h-44.39v54.11h44.4v-54.11Z"/><path d="M655.76,128.58v128.11h31.71v40.17h-52.43c-17.76,0-26.21-8.46-26.21-25.79v-142.49h46.93Z"/><path d="M655.76,31.76v56.66h31.71v40.17h-52.43c-17.76,0-26.21-8.45-26.21-25.79V31.76h46.93Z"/></g>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#reference">Clients</a></li>
+  </ul>
+  <a href="mailto:martin.kathriner@tagetege.ch" class="nav-btn">Get in touch</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <canvas class="hero-canvas" id="heroCanvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-tag">
+      <span class="hero-tag-dot"></span>
+      Open for your ideas
+    </div>
+    <h1 class="hero-headline">
+      <span class="hl-line">Engineering</span>
+      <span class="hl-line">that ships</span>
+      <span class="hl-line accent">with AI.</span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-sub">We are a lean Swiss development team building full-stack products and AI-powered automation for companies that move fast. Direct mandate. Own engineers. No layers.</p>
+      <div class="hero-actions">
+        <a href="mailto:martin.kathriner@tagetege.ch" class="btn-big">
+          Start a project
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5h10M7.5 2.5l5 5-5 5"/></svg>
+        </a>
+        <a href="#services" class="btn-outline">Explore services</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Full-Stack Development</div>
+    <div class="marquee-item">AI Integration</div>
+    <div class="marquee-item">Process Automation</div>
+    <div class="marquee-item">LLM Orchestration</div>
+    <div class="marquee-item">RAG Pipelines</div>
+    <div class="marquee-item">Next.js</div>
+    <div class="marquee-item">React</div>
+    <div class="marquee-item">Node.js</div>
+    <div class="marquee-item">Python</div>
+    <div class="marquee-item">Make.com</div>
+    <div class="marquee-item">Claude API</div>
+    <div class="marquee-item">PostgreSQL</div>
+    <div class="marquee-item">Swiss Engineering</div>
+    <div class="marquee-item">Full-Stack Development</div>
+    <div class="marquee-item">AI Integration</div>
+    <div class="marquee-item">Process Automation</div>
+    <div class="marquee-item">LLM Orchestration</div>
+    <div class="marquee-item">RAG Pipelines</div>
+    <div class="marquee-item">Next.js</div>
+    <div class="marquee-item">React</div>
+    <div class="marquee-item">Node.js</div>
+    <div class="marquee-item">Python</div>
+    <div class="marquee-item">Make.com</div>
+    <div class="marquee-item">Claude API</div>
+    <div class="marquee-item">PostgreSQL</div>
+    <div class="marquee-item">Swiss Engineering</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="sh-left">
+        <span class="eyebrow up">What we deliver</span>
+        <h2 class="section-h2 up d1">Three disciplines.<br/>One team.</h2>
+      </div>
+      <p class="sh-right up d2">Experience engineers embedded in your workflow, working on a clear mandate.</p>
+    </div>
+    <div class="service-row up">
+      <span class="sr-num">01</span>
+      <div class="sr-title">Intelligent Automation</div>
+      <div class="sr-desc">We design and build automation systems that scale with your business, connecting your tools, eliminating manual work, and creating reliable pipelines from day one. Every workflow is documented and owned end-to-end.</div>
+      <div class="sr-tags">
+        <span class="sr-tag">Make.com</span>
+        <span class="sr-tag">n8n</span>
+        <span class="sr-tag">Agentic pipelines</span>
+        <span class="sr-tag">API integration</span>
+        <span class="sr-tag">Webhook architecture</span>
+      </div>
+    </div>
+    <div class="service-row up d1">
+      <span class="sr-num">02</span>
+      <div class="sr-title">Full-Stack Product Engineering</div>
+      <div class="sr-desc">We build and ship production-grade software from architecture to deployment. Embedded in your team, we work across the full stack — clean code, proper testing, and documentation that survives the handover.</div>
+      <div class="sr-tags">
+        <span class="sr-tag">React / Next.js</span>
+        <span class="sr-tag">Node.js / Python</span>
+        <span class="sr-tag">PostgreSQL / Supabase</span>
+        <span class="sr-tag">TypeScript</span>
+        <span class="sr-tag">CI/CD</span>
+      </div>
+    </div>
+    <div class="service-row up d2">
+      <span class="sr-num">03</span>
+      <div class="sr-title">AI &amp; LLM Integration</div>
+      <div class="sr-desc">We integrate large language models as real product components — not demos. RAG systems over your knowledge base, tool-using agents, multi-model routing with cost control, and full observability from the start.</div>
+      <div class="sr-tags">
+        <span class="sr-tag">Claude / GPT-4o</span>
+        <span class="sr-tag">RAG pipelines</span>
+        <span class="sr-tag">AI agents</span>
+        <span class="sr-tag">Vector search</span>
+        <span class="sr-tag">LangChain</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="section" id="stack">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="sh-left">
+        <span class="eyebrow up">Technology</span>
+        <h2 class="section-h2 up d1">Our stack.</h2>
+      </div>
+      <p class="sh-right up d2">Battle-tested technologies in active production use. We don't introduce new frameworks mid-project or bet your timeline on an experiment.</p>
+    </div>
+    <div class="up">
+      <div class="stack-ai">
+        <div>
+          <span class="sc-tier">AI Layer</span>
+          <div class="ai-title">Language Models &amp; Agents</div>
+        </div>
+        <div class="ai-body">LLMs as first-class engineering components. Multi-model routing, cost ceilings, fallback logic, and full observability built in from the start.</div>
+        <div class="ai-pills">
+          <span class="ai-pill">Claude API</span>
+          <span class="ai-pill">GPT-4o</span>
+          <span class="ai-pill">Gemini</span>
+          <span class="ai-pill">LangChain</span>
+          <span class="ai-pill">LlamaIndex</span>
+          <span class="ai-pill">Pinecone</span>
+          <span class="ai-pill">pgvector</span>
+          <span class="ai-pill">Make.com</span>
+        </div>
+      </div>
+      <div class="stack-table">
+        <div class="str">
+          <span class="str-tier">Frontend</span>
+          <div><div class="str-title">Web &amp; UI</div><div class="str-body">Performant, accessible interfaces that hand off cleanly to in-house teams.</div></div>
+          <div class="str-pills"><span class="str-pill">React 19</span><span class="str-pill">Next.js 15</span><span class="str-pill">TypeScript</span><span class="str-pill">Tailwind</span></div>
+        </div>
+        <div class="str">
+          <span class="str-tier">Backend</span>
+          <div><div class="str-title">APIs &amp; Services</div><div class="str-body">Scalable server architecture with clean contracts and full test coverage.</div></div>
+          <div class="str-pills"><span class="str-pill">Node.js</span><span class="str-pill">Python</span><span class="str-pill">FastAPI</span><span class="str-pill">tRPC</span></div>
+        </div>
+        <div class="str">
+          <span class="str-tier">Infrastructure</span>
+          <div><div class="str-title">Data &amp; Cloud</div><div class="str-body">From schema design to deployment pipelines — we own the infrastructure end to end.</div></div>
+          <div class="str-pills"><span class="str-pill">PostgreSQL</span><span class="str-pill">Supabase</span><span class="str-pill">AWS</span><span class="str-pill">Vercel</span><span class="str-pill">Docker</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="section" id="process">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="sh-left">
+        <span class="eyebrow up">How we work</span>
+        <h2 class="section-h2 up d1">Straight to the point.</h2>
+      </div>
+      <p class="sh-right up d2">No account managers, no kick-off decks, no procurement theatre. We agree on a clear scope, sign a contract, and build.</p>
+    </div>
+    <div class="process-cols up">
+      <div class="pc">
+        <span class="pc-num">01</span>
+        <div class="pc-title">One conversation</div>
+        <p class="pc-desc">We spend 30 minutes understanding your problem, your constraints, and your stack. If it's a fit, we come back with a proposal but not a slide deck.</p>
+      </div>
+      <div class="pc">
+        <span class="pc-num">02</span>
+        <div class="pc-title">Agreed scope</div>
+        <p class="pc-desc">Deliverables, timelines, and pricing fixed in a clear contract. Swiss law. All changes require written agreement before a single line of code changes.</p>
+      </div>
+      <div class="pc">
+        <span class="pc-num">03</span>
+        <div class="pc-title">Embedded delivery</div>
+        <p class="pc-desc">We join your tools — Slack, Linear, Notion — and become part of your team. Async-first, fast feedback loops, and regular progress updates.</p>
+      </div>
+      <div class="pc">
+        <span class="pc-num">04</span>
+        <div class="pc-title">Clean handover</div>
+        <p class="pc-desc">Every project ends with documentation your team can actually use, structured so you're never dependent on us staying around.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIENT -->
+<section class="section" id="reference">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="sh-left">
+        <span class="eyebrow up">Client</span>
+        <h2 class="section-h2 up d1">In the field.</h2>
+      </div>
+      <p class="sh-right up d2">We keep our client list focused. Here is one company we are proud to build with.</p>
+    </div>
+    <div class="ref-card up">
+      <div class="ref-top">
+        <div class="ref-left">
+          <span class="ref-tag">Active collaboration</span>
+          <div class="ref-company">Bioniqo AG</div>
+          <p class="ref-desc">A Z&uuml;rich-based company working at the intersection of biology, AI, and digital products. We are their dedicated engineering partner &mdash; from backend automation to AI-powered features across their platform.</p>
+        </div>
+        <div class="ref-right">
+          <span class="ref-qmark">&ldquo;</span>
+          <p class="ref-quote">Tagetege became the engineering backbone of our automation layer. They shipped fast, communicated with precision, and always felt like part of the team &mdash; not a vendor.</p>
+          <div class="ref-author">
+            <div class="ref-av">CI</div>
+            <div>
+              <div class="ref-name">Christian Imhof</div>
+              <div class="ref-role">Founder &middot; Bioniqo AG, Z&uuml;rich</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="cg-left up">
+        <h2 class="contact-h2">Let&rsquo;s<br/>build it.</h2>
+        <p class="contact-sub">If you have a clear problem and need engineers who own the result, reach out directly.</p>
+        <div class="contact-rows">
+          <a href="mailto:martin.kathriner@tagetege.ch" class="cr">
+            <div><div class="cr-type">Email</div><div class="cr-val">martin.kathriner@tagetege.ch</div></div>
+            <span class="cr-arrow">&#x2197;</span>
+          </a>
+          <a href="tel:+41791500339" class="cr">
+            <div><div class="cr-type">Phone</div><div class="cr-val">+41 79 150 03 39</div></div>
+            <span class="cr-arrow">&#x2197;</span>
+          </a>
+          <div class="cr" style="cursor:default">
+            <div><div class="cr-type">Office</div><div class="cr-val">M&uuml;hleggweg 1, 6045 Meggen, Switzerland</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cg-right up d1">
+        <div class="contact-big-text">
+          Martin Kathriner<br/>Founder,<br/><span class="g">Tagetege.</span>
+        </div>
+        <p class="contact-tagline">Direct line to the engineer who leads every project.<br/>No sales, no account management.</p>
+        <a href="mailto:martin.kathriner@tagetege.ch" class="cta-link">
+          Send a message
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5h10M7.5 2.5l5 5-5 5"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-top">
+      <div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" style="height:26px;width:auto;display:block">
+          <g><path d="M23.19,332.79v40.17h237.78c-3.6-8.11-5.39-16.91-5.26-25.79v-14.38H23.18Z" fill="#1fa35e"/><path d="M447.34,332.79v14.38c.14,8.88-1.65,17.68-5.26,25.79h415.1c-3.61-8.11-5.4-16.91-5.26-25.79v-14.38h-404.58Z" fill="#1fa35e"/><path d="M1043.56,332.79v14.38c.14,8.88-1.66,17.68-5.26,25.79h138.52v-40.17h-133.26Z" fill="#1fa35e"/></g>
+          <g fill="#111110"><path d="M392.54,372.96h-82.03c-18.18,0-26.63-8.46-26.63-25.79v-33.4h45.66v24.93h42.71v-43.12h-48.63c-27.06,0-43.13-16.49-43.13-41.86v-127.69c0-24.1,14.39-38.48,38.05-38.48,5.95.14,11.89.71,17.76,1.69l35.94,6.76v-7.61h46.93v258.76c0,17.33-8.46,25.79-26.64,25.79M372.25,129.42l-19.87-2.11c-3.23-.35-6.48-.5-9.72-.43-7.34-1.07-14.15,4.01-15.22,11.35-.19,1.28-.19,2.59,0,3.87v99.78c0,10.57,4.65,15.64,15.64,15.64h29.17v-128.11Z"/><path d="M146.35,88.41h81.62c18.18,0,26.64,8.45,26.64,25.79v156.86c0,17.33-8.46,25.79-26.64,25.79h-81.62c-17.76,0-26.64-8.46-26.64-25.79v-71.5c0-12.36,10.02-22.38,22.38-22.38h67.26v-54.11h-44.4v34.66h-45.24v-43.55c0-17.34,8.88-25.79,26.64-25.79M164.95,262.19h44.4v-54.11h-44.4v54.11Z"/><path d="M553.96,296.86h-81.6c-18.18,0-26.64-8.46-26.64-25.79V114.21c0-17.33,8.46-25.79,26.64-25.79h81.6c17.76,0,26.64,8.46,26.64,25.79v71.49c0,12.36-10.02,22.38-22.38,22.38h-67.26v54.12h44.4v-34.67h45.23v43.55c0,17.34-8.88,25.79-26.64,25.79M535.33,123.09h-44.4v54.11h44.4v-54.11Z"/><path d="M70.12,128.58v128.11h31.7v40.17h-52.43c-17.76,0-26.21-8.46-26.21-25.79v-142.49h46.94Z"/><path d="M70.12,31.76v56.66h31.7v40.17h-52.43c-17.76,0-26.21-8.45-26.21-25.79V31.76h46.94Z"/><path d="M988.75,372.96h-82.03c-18.18,0-26.64-8.46-26.64-25.79v-33.4h45.67v24.93h42.71v-43.12h-48.62c-27.06,0-43.12-16.49-43.12-41.86v-127.69c0-24.1,14.37-38.48,38.05-38.48,5.95.14,11.88.71,17.75,1.69l35.94,6.76v-7.61h46.93v258.76c0,17.33-8.46,25.79-26.63,25.79M968.45,129.42l-19.87-2.11c-3.23-.35-6.48-.5-9.72-.43-7.34-1.07-14.15,4.01-15.22,11.35-.19,1.28-.19,2.59,0,3.87v99.78c0,10.57,4.65,15.64,15.64,15.64h29.17v-128.11Z"/><path d="M823.95,296.86h-81.6c-18.18,0-26.64-8.46-26.64-25.79V114.21c0-17.33,8.46-25.79,26.64-25.79h81.6c17.76,0,26.64,8.46,26.64,25.79v71.49c0,12.36-10.02,22.38-22.38,22.38h-67.26v54.12h44.4v-34.67h45.24v43.55c0,17.34-8.88,25.79-26.64,25.79M805.34,123.09h-44.4v54.11h44.4v-54.11Z"/><path d="M1150.15,296.86h-81.57c-18.18,0-26.64-8.46-26.64-25.79V114.21c0-17.33,8.46-25.79,26.64-25.79h81.57c17.76,0,26.64,8.46,26.64,25.79v71.49c0,12.36-10.02,22.38-22.38,22.38h-67.24v54.12h44.4v-34.67h45.24v43.55c0,17.34-8.88,25.79-26.64,25.79M1131.56,123.09h-44.39v54.11h44.4v-54.11Z"/><path d="M655.76,128.58v128.11h31.71v40.17h-52.43c-17.76,0-26.21-8.46-26.21-25.79v-142.49h46.93Z"/><path d="M655.76,31.76v56.66h31.71v40.17h-52.43c-17.76,0-26.21-8.45-26.21-25.79V31.76h46.93Z"/></g>
+        </svg>
+        <p class="ft-brand-sub">Full-stack engineering and intelligent automation. Built in Switzerland.</p>
+      </div>
+      <div class="ft-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="#services">Intelligent Automation</a></li>
+          <li><a href="#services">Full-Stack Engineering</a></li>
+          <li><a href="#services">AI &amp; LLM Integration</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h5>Technology</h5>
+        <ul>
+          <li><a href="#stack">AI Layer</a></li>
+          <li><a href="#stack">Frontend</a></li>
+          <li><a href="#stack">Backend</a></li>
+          <li><a href="#stack">Infrastructure</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h5>Contact</h5>
+        <ul>
+          <li><a href="mailto:martin.kathriner@tagetege.ch">martin.kathriner@tagetege.ch</a></li>
+          <li><a href="tel:+41791500339">+41 79 150 03 39</a></li>
+          <li><a href="#">Meggen, Switzerland</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>2026 Tagetege GmbH &middot; Meggen, Switzerland</span>
+      <span>CHE-420.3.088.987-5 &middot; Swiss law</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── CANVAS ANIMATION ── */
+(function(){
+  var canvas = document.getElementById('heroCanvas');
+  var ctx = canvas.getContext('2d');
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var GR = 31, GG = 163, GB = 94;
+  var W, H, pts, mouse = {x:-9999,y:-9999};
+  var DIST = 180, SPD = 0.45, MOUSE_PULL = 120;
+
+  function gc(a){ return 'rgba('+GR+','+GG+','+GB+','+a+')'; }
+
+  function resize(){
+    var rect = canvas.parentElement.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    initPts();
+  }
+
+  function initPts(){
+    var n = Math.min(90, Math.max(55, Math.floor(W*H/18000)));
+    pts = [];
+    for(var i=0;i<n;i++){
+      pts.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-.5)*SPD, vy: (Math.random()-.5)*SPD,
+        r: Math.random()*2.2+1.0,
+        pulse: Math.random()*Math.PI*2
+      });
+    }
+  }
+
+  function glowCircle(x,y,r,alpha){
+    var halo = ctx.createRadialGradient(x,y,0,x,y,r*5);
+    halo.addColorStop(0,   gc(alpha*0.55));
+    halo.addColorStop(0.4, gc(alpha*0.18));
+    halo.addColorStop(1,   gc(0));
+    ctx.beginPath(); ctx.arc(x,y,r*5,0,Math.PI*2);
+    ctx.fillStyle=halo; ctx.fill();
+    var core = ctx.createRadialGradient(x,y,0,x,y,r);
+    core.addColorStop(0,   gc(alpha));
+    core.addColorStop(0.5, gc(alpha*0.7));
+    core.addColorStop(1,   gc(0));
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=core; ctx.fill();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];
+      var mdx=mouse.x-p.x, mdy=mouse.y-p.y;
+      var md=Math.sqrt(mdx*mdx+mdy*mdy);
+      if(md<MOUSE_PULL && md>1){
+        var f=(1-md/MOUSE_PULL)*0.012;
+        p.vx+=mdx/md*f; p.vy+=mdy/md*f;
+      }
+      var spd=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+      if(spd>SPD*2.5){p.vx*=0.96;p.vy*=0.96;}
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0){p.x=0;p.vx=Math.abs(p.vx);}
+      if(p.x>W){p.x=W;p.vx=-Math.abs(p.vx);}
+      if(p.y<0){p.y=0;p.vy=Math.abs(p.vy);}
+      if(p.y>H){p.y=H;p.vy=-Math.abs(p.vy);}
+      p.pulse+=0.018;
+    }
+    for(var i=0;i<pts.length;i++){
+      for(var j=i+1;j<pts.length;j++){
+        var dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
+        var d=Math.sqrt(dx*dx+dy*dy);
+        if(d>=DIST) continue;
+        var t=1-d/DIST;
+        var grad=ctx.createLinearGradient(pts[i].x,pts[i].y,pts[j].x,pts[j].y);
+        grad.addColorStop(0,   gc(t*0.25));
+        grad.addColorStop(0.5, gc(t*0.65));
+        grad.addColorStop(1,   gc(t*0.25));
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x,pts[i].y);
+        ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle=grad;
+        ctx.lineWidth=t*2.0+0.4;
+        ctx.shadowColor=gc(t*0.5);
+        ctx.shadowBlur=t*14;
+        ctx.stroke();
+        ctx.shadowBlur=0;
+      }
+    }
+    for(var i=0;i<pts.length;i++){
+      var p=pts[i];
+      var pulse=(Math.sin(p.pulse)*0.5+0.5);
+      glowCircle(p.x,p.y,p.r*(1+pulse*0.35),0.55+pulse*0.45);
+    }
+    var vig=ctx.createRadialGradient(W/2,H*0.45,H*0.1,W/2,H*0.45,H*0.85);
+    vig.addColorStop(0,'rgba(255,255,255,0)');
+    vig.addColorStop(0.6,'rgba(255,255,255,0)');
+    vig.addColorStop(1,'rgba(255,255,255,0.72)');
+    ctx.fillStyle=vig; ctx.fillRect(0,0,W,H);
+    requestAnimationFrame(draw);
+  }
+
+  canvas.parentElement.addEventListener('mousemove',function(e){
+    var r=canvas.getBoundingClientRect();
+    mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top;
+  });
+  canvas.parentElement.addEventListener('mouseleave',function(){
+    mouse.x=-9999; mouse.y=-9999;
+  });
+
+  resize(); draw();
+  window.addEventListener('resize', resize);
+})();
+
+/* ── SCROLL REVEAL ── */
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}
+  });
+},{threshold:.1});
+document.querySelectorAll('.up').forEach(function(el){io.observe(el);});
+
+/* ── 3D HEADLINE TILT ── */
+document.addEventListener('mousemove',function(e){
+  var hl=document.querySelector('.hero-headline');
+  if(!hl)return;
+  var rx=document.documentElement.clientWidth/2;
+  var ry=document.documentElement.clientHeight/2;
+  hl.style.transform='perspective(1200px) rotateY('+((e.clientX-rx)/rx*3)+'deg) rotateX('+(-(e.clientY-ry)/ry*1.5)+'deg)';
+});
+document.addEventListener('mouseleave',function(){
+  var hl=document.querySelector('.hero-headline');
+  if(hl)hl.style.transform='perspective(1200px) rotateY(0) rotateX(0)';
+});
+</script>
+</body>
+</html>
